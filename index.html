@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Recipe Suggestion App</title>
+
+<style>
+
+body{
+    margin:0;
+    padding:0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right,#ffe0b2,#ffccbc);
+}
+
+.container{
+    width:90%;
+    max-width:900px;
+    margin:30px auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#e65100;
+}
+
+p{
+    text-align:center;
+}
+
+textarea{
+    width:100%;
+    height:120px;
+    padding:12px;
+    border:2px solid #ff7043;
+    border-radius:10px;
+    font-size:16px;
+    resize:none;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    background:#ff5722;
+    color:white;
+    border:none;
+    border-radius:10px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#e64a19;
+}
+
+.result{
+    margin-top:25px;
+}
+
+.recipe-card{
+    background:#fff3e0;
+    border-left:6px solid #ff5722;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+.recipe-card h2{
+    color:#d84315;
+}
+
+.recipe-card p{
+    text-align:left;
+}
+
+.available{
+    color:green;
+    font-weight:bold;
+}
+
+.missing{
+    color:red;
+    font-weight:bold;
+}
+
+.not-found{
+    color:red;
+    text-align:center;
+    font-size:20px;
+    font-weight:bold;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🍲 Recipe Suggestion Based on Ingredients</h1>
+
+    <p>
+        Enter ingredients separated by commas
+    </p>
+
+    <textarea id="ingredients"
+    placeholder="Example: rice, tomato, onion, egg, chicken"></textarea>
+
+    <button onclick="findRecipes()">Find Recipes</button>
+
+    <div class="result" id="result"></div>
+
+</div>
+
+<script>
+
+const recipes = [
+
+{
+    name:"Tomato Rice",
+    ingredients:["rice","tomato","onion","oil","salt"],
+    steps:"Cook rice and mix with tomato onion masala."
+},
+
+{
+    name:"Chicken Biryani",
+    ingredients:["rice","chicken","onion","tomato","oil","salt","spices"],
+    steps:"Cook chicken masala and mix with rice."
+},
+
+{
+    name:"Egg Fried Rice",
+    ingredients:["rice","egg","onion","oil","salt"],
+    steps:"Fry onion and egg then mix with rice."
+},
+
+{
+    name:"Veg Sandwich",
+    ingredients:["bread","tomato","onion","butter"],
+    steps:"Place vegetables between bread slices and toast."
+},
+
+{
+    name:"Fruit Salad",
+    ingredients:["apple","banana","milk","sugar"],
+    steps:"Cut fruits and mix with milk."
+},
+
+{
+    name:"Omelette",
+    ingredients:["egg","onion","oil","salt"],
+    steps:"Beat eggs and fry with onions."
+},
+
+{
+    name:"French Fries",
+    ingredients:["potato","oil","salt"],
+    steps:"Cut potatoes and deep fry."
+},
+
+{
+    name:"Pasta",
+    ingredients:["pasta","tomato","onion","oil","salt"],
+    steps:"Cook pasta and mix with sauce."
+},
+
+{
+    name:"Maggi",
+    ingredients:["maggi","water"],
+    steps:"Boil water and cook Maggi noodles."
+},
+
+{
+    name:"Paneer Curry",
+    ingredients:["paneer","onion","tomato","oil","salt"],
+    steps:"Cook paneer with masala gravy."
+},
+
+{
+    name:"Chicken Curry",
+    ingredients:["chicken","onion","tomato","oil","salt","spices"],
+    steps:"Cook chicken in spicy gravy."
+},
+
+{
+    name:"Burger",
+    ingredients:["bun","tomato","onion","cheese"],
+    steps:"Assemble all ingredients inside bun."
+},
+
+{
+    name:"Pizza",
+    ingredients:["pizza base","cheese","tomato","onion"],
+    steps:"Add toppings and bake pizza."
+},
+
+{
+    name:"Milkshake",
+    ingredients:["milk","banana","sugar"],
+    steps:"Blend all ingredients."
+},
+
+{
+    name:"Salad",
+    ingredients:["tomato","onion","cucumber","salt"],
+    steps:"Cut vegetables and mix together."
+}
+
+];
+
+function findRecipes(){
+
+    const input = document.getElementById("ingredients").value.toLowerCase();
+
+    const userIngredients = input
+        .split(",")
+        .map(item => item.trim());
+
+    const resultDiv = document.getElementById("result");
+
+    resultDiv.innerHTML = "";
+
+    let found = false;
+
+    recipes.forEach(recipe => {
+
+        let matched = [];
+        let missing = [];
+
+        recipe.ingredients.forEach(item => {
+
+            if(userIngredients.includes(item)){
+                matched.push(item);
+            }
+            else{
+                missing.push(item);
+            }
+
+        });
+
+        if(matched.length > 0){
+
+            found = true;
+
+            resultDiv.innerHTML += `
+
+            <div class="recipe-card">
+
+                <h2>${recipe.name}</h2>
+
+                <p>
+                <span class="available">
+                ✅ Available Ingredients:
+                </span>
+                ${matched.join(", ")}
+                </p>
+
+                <p>
+                <span class="missing">
+                ❌ Missing Ingredients:
+                </span>
+                ${missing.length > 0 ? missing.join(", ") : "None"}
+                </p>
+
+                <p>
+                <b>👨‍🍳 Recipe Steps:</b>
+                ${recipe.steps}
+                </p>
+
+            </div>
+
+            `;
+        }
+
+    });
+
+    if(!found){
+
+        resultDiv.innerHTML = `
+        <p class="not-found">
+        No matching recipes found
+        </p>
+        `;
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
